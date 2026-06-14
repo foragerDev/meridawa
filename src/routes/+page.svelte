@@ -1,5 +1,6 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
+    import { resolve } from '$app/paths';
 	let searchInput: HTMLInputElement;
 	let query = $state('');
 
@@ -12,7 +13,7 @@
 	function submitSearch() {
 		const trimmed = query.trim();
 		if (!trimmed) return;
-		goto(`/search?q=${encodeURIComponent(trimmed)}`);
+		goto(resolve(`/search?q=${encodeURIComponent(trimmed)}`));
 	}
 </script>
 
@@ -61,7 +62,7 @@
 
 	<!-- Outer wrapper for the animated border, providing the masking and padding -->
 	<div
-		class="relative mx-auto w-full max-w-2xl overflow-hidden rounded-3xl p-[3px] shadow-2xl shadow-cyan-900/30"
+		class="relative mx-auto w-full max-w-2xl overflow-hidden rounded-3x-0.75 shadow-2xl shadow-cyan-900/30"
 	>
 		<div class="pointer-events-none absolute inset-0 z-0 rounded-3xl" aria-hidden="true">
 			<div

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
+
 	let { signedIn = true } = $props();
 	let menuOpen: boolean = $state(false);
 	let profileOpen: boolean = $state(false);
@@ -6,7 +8,7 @@
 
 <header class="bg-zinc-700 text-white">
 	<nav class="mx-auto max-w-7xl flex items-center justify-between px-4 py-3">
-		<a href='/' class="group flex items-center gap-3 no-underline">
+		<a href={resolve('/')} class="group flex items-center gap-3 no-underline">
 			<!-- person-in-control-of-medicine icon -->
 			<!-- Hand grabbing a bottle logo (simplified, readable at small sizes) -->
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="h-10 w-10 transform transition-transform duration-200 group-hover:scale-105" role="img" aria-labelledby="logoTitle">
@@ -49,15 +51,15 @@
 		</a>
 
 		<div class="hidden md:flex gap-6 text-lg font-medium">
-			<a href="#" class="hover:text-cyan-300">Home</a>
-			<a href="#" class="hover:text-cyan-300">Report</a>
-			<a href="#" class="hover:text-cyan-300">About</a>
+			<a href="#home" class="hover:text-cyan-300">Home</a>
+			<a href="#report" class="hover:text-cyan-300">Report</a>
+			<a href="#about" class="hover:text-cyan-300">About</a>
 		</div>
 
 		<div class="hidden md:flex items-center gap-4">
 			{#if signedIn}
 				<div class="relative">
-					<button class="flex items-center gap-2 rounded-full bg-zinc-600 pl-1 pr-3 py-1 hover:bg-zinc-500 focus:outline-none focus:ring-2 focus:ring-cyan-300 transition-colors" aria-haspopup="true" aria-expanded={profileOpen} on:click={() => (profileOpen = !profileOpen)}>
+					<button class="flex items-center gap-2 rounded-full bg-zinc-600 pl-1 pr-3 py-1 hover:bg-zinc-500 focus:outline-none focus:ring-2 focus:ring-cyan-300 transition-colors" aria-haspopup="true" aria-expanded={profileOpen} onclick={() => (profileOpen = !profileOpen)}>
 						<span class="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-600 text-sm font-bold text-white shadow-sm">U</span>
 						<span class="text-sm font-medium text-white">Profile</span>
 						<svg class={`h-4 w-4 text-zinc-300 transition-transform ${profileOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -66,28 +68,28 @@
 					</button>
 					{#if profileOpen}
 						<div class="absolute right-0 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5 focus:outline-none z-50">
-							<a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Dashboard</a>
-							<a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Settings</a>
+							<a href="#dashboard" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Dashboard</a>
+							<a href="#setting" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Settings</a>
 							<hr class="my-1 border-gray-200" />
-							<a href="#" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 transition-colors">Sign Out</a>
+							<a href="#signout" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 transition-colors">Sign Out</a>
 						</div>
 					{/if}
 				</div>
 			{:else}
 				<a
-					href="#"
+					href="#signin"
 					class="inline-flex items-center justify-center rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-cyan-700 focus:ring-2 focus:ring-cyan-300 focus:outline-none"
 					>Sign in</a
 				>
 				<a
-					href="#"
+					href="#signup"
 					class="inline-flex items-center justify-center rounded-md border border-cyan-500 px-4 py-2 text-sm font-medium text-cyan-100 hover:bg-cyan-600 hover:text-white focus:ring-2 focus:ring-cyan-300 focus:outline-none"
 					>Sign Up</a
 				>
 			{/if}
 		</div>
 
-		<button class="md:hidden inline-flex items-center justify-center p-2 rounded-md hover:bg-zinc-600" aria-label="Toggle menu" on:click={() => (menuOpen = !menuOpen)}>
+		<button class="md:hidden inline-flex items-center justify-center p-2 rounded-md hover:bg-zinc-600" aria-label="Toggle menu" onclick={() => (menuOpen = !menuOpen)}>
 			{#if menuOpen}
 				<!-- X icon -->
 				<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -105,9 +107,9 @@
 	{#if menuOpen}
 		<div class="md:hidden bg-zinc-700 border-t border-zinc-600">
 			<div class="px-4 pt-2 pb-4 space-y-2">
-				<a href="#" class="block text-white">Home</a>
-				<a href="#" class="block text-white">Report</a>
-				<a href="#" class="block text-white">About</a>
+				<a href="#home" class="block text-white">Home</a>
+				<a href="#report" class="block text-white">Report</a>
+				<a href="#about" class="block text-white">About</a>
 				{#if signedIn}
 					<div class="border-t border-zinc-600 pt-3 pb-2 mt-2">
 						<div class="flex items-center px-4 mb-2">
@@ -116,13 +118,13 @@
 								<div class="text-base font-medium text-white">My Account</div>
 							</div>
 						</div>
-						<a href="#" class="block px-4 py-2 text-zinc-300 hover:bg-zinc-600 hover:text-white transition-colors">Dashboard</a>
-						<a href="#" class="block px-4 py-2 text-zinc-300 hover:bg-zinc-600 hover:text-white transition-colors">Settings</a>
-						<a href="#" class="block px-4 py-2 text-red-400 hover:bg-zinc-600 hover:text-red-300 transition-colors">Sign Out</a>
+						<a href="#dashboard" class="block px-4 py-2 text-zinc-300 hover:bg-zinc-600 hover:text-white transition-colors">Dashboard</a>
+						<a href="#settings" class="block px-4 py-2 text-zinc-300 hover:bg-zinc-600 hover:text-white transition-colors">Settings</a>
+						<a href="#signout" class="block px-4 py-2 text-red-400 hover:bg-zinc-600 hover:text-red-300 transition-colors">Sign Out</a>
 					</div>
 				{:else}
-					<a href="#" class="block w-full text-center rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-700">Sign in</a>
-					<a href="#" class="block w-full text-center rounded-md border border-cyan-500 px-4 py-2 text-sm font-medium text-cyan-100 hover:bg-cyan-600 hover:text-white">Sign Up</a>
+					<a href="#signin" class="block w-full text-center rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-700">Sign in</a>
+					<a href="#signup" class="block w-full text-center rounded-md border border-cyan-500 px-4 py-2 text-sm font-medium text-cyan-100 hover:bg-cyan-600 hover:text-white">Sign Up</a>
 				{/if}
 			</div>
 		</div>

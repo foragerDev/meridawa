@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { fade } from 'svelte/transition';
 
 	type SearchResult = {
 		id?: string | number;
@@ -11,6 +13,11 @@
 		[key: string]: unknown;
 	};
 
+	let activeDetailsId = $state<string | number | null>(null);
+
+	function toggleDetails(id: string | number) {
+		activeDetailsId = activeDetailsId === id ? null : id;
+	}
 	let { data } = $props<{
 		data: {
 			query: string;
@@ -19,9 +26,9 @@
 		};
 	}>();
 
-	console.log('Search page data:', data);
+	// console.log('Search page data:', data);
 
-	let query = $state('');
+	let query = $derived('');
 
 	$effect(() => {
 		query = data.query ?? '';
@@ -30,7 +37,7 @@
 	function submitSearch() {
 		const trimmed = query.trim();
 		if (!trimmed) return;
-		goto(`/search?q=${encodeURIComponent(trimmed)}`);
+		goto(resolve(`/search?q=${encodeURIComponent(trimmed)}`));
 	}
 </script>
 
@@ -71,11 +78,16 @@
 			<button
 				type="button"
 				aria-label="Clear search"
-				class="absolute right-[7.5rem] top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-300"
+				class="absolute top-1/2 right-30 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/15 hover:text-white focus:ring-2 focus:ring-cyan-300 focus:outline-none"
 				onclick={() => (query = '')}
 			>
 				<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="h-4 w-4">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2.5"
+						d="M6 18L18 6M6 6l12 12"
+					/>
 				</svg>
 			</button>
 		{/if}
@@ -105,20 +117,91 @@
 		<p class="rounded-xl border border-white/15 bg-white/5 p-4 text-zinc-200">No results found.</p>
 	{/if}
 
-	<div class="grid gap-4 sm:grid-cols-3">
-		{#each data.results as item ( item.brand_name)}
-			<article class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-				<h2 class="mb-1 text-lg font-semibold text-white">
-					{item.brand_name ?? item.title ?? item.name ?? 'Untitled'}
-				</h2>
-				{#if item.madicine_name}
-					<p class="mb-2 text-sm text-cyan-200">Brand: {item.madicine_name}</p>
-				{/if}
-				{#if item.description}
-					<p class="text-sm leading-relaxed text-zinc-200">{item.description}</p>
-				{/if}
+	<div class="flex flex-col gap-4">
+		{#each data.results as item, idx (item.id ?? item.brand_name ?? idx)}
+			<article
+				class="group relative transform overflow-hidden rounded-2xl border border-white/10 bg-linear-to-br from-white/4 to-white/6 p-4 backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl"
+			>
+				<span
+					class="absolute top-0 left-0 h-full w-1 bg-linear-to-b from-cyan-400 to-emerald-300 opacity-0 transition-opacity duration-300"
+					class:opacity-100={activeDetailsId === (item.id ?? item.brand_name ?? idx)}
+				></span>
 
-        <p>Price: {item.price}</p>
+				<div role="group" class="relative z-10">
+					<div class="flex items-start justify-between gap-3">
+						<h2 class="mb-1 text-lg font-semibold text-white">
+							{item.brand_name ?? item.title ?? item.name ?? 'Untitled'}
+						</h2>
+
+						<button
+							type="button"
+							aria-expanded={activeDetailsId === (item.id ?? item.brand_name ?? idx)}
+							aria-controls={'desc-' + (item.id ?? item.brand_name ?? idx)}
+							aria-label="Toggle details"
+							class="-mr-2 ml-2 rounded-full p-1 text-zinc-300 transition-transform hover:text-white focus:ring-2 focus:ring-cyan-300 focus:outline-none"
+							onclick={() => toggleDetails(item.id ?? item.brand_name ?? idx)}
+						>
+							<svg
+								class="h-4 w-4 transform transition-transform"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M6 9l6 6 6-6"
+									style:transform={activeDetailsId === (item.id ?? item.brand_name ?? idx)
+										? 'rotate(180deg)'
+										: 'rotate(0deg)'}
+								/>
+							</svg>
+						</button>
+					</div>
+          <div>
+					{#if item.medicine_name}
+						<p class="text-sm text-cyan-200">General Name: {item.medicine_name}</p>
+						{#if item.manufacturer}
+							<a
+								href={resolve(`/manufacturer/${encodeURIComponent(String(item.manufacturer))}`)}
+								class="mb-1 text-[12px] text-zinc-300 hover:text-red-300 hover:underline"
+								onclick={(e) => e.stopPropagation()}
+							>
+								Brand: {item.manufacturer}
+							</a>
+						{/if}
+					{/if}
+          </div>
+
+					{#if item.description && activeDetailsId === (item.id ?? item.brand_name ?? idx)}
+						<div
+							id={'desc-' + (item.id ?? item.brand_name ?? idx)}
+							transition:fade={{ duration: 180 }}
+							class="mt-2 text-sm leading-relaxed text-zinc-200"
+						>
+							{item.description}
+							<div class="mt-4 rounded-lg border border-white/20 bg-white/10 p-3">
+								<p><strong>Side Effects: </strong></p>
+								<list class="mt-2 list-inside list-disc text-zinc-400">
+									{#if item.side_effects}
+										{#each item.side_effects as side_effect}
+											<li>{side_effect}</li>
+										{/each}
+									{/if}</list
+								>
+							</div>
+						</div>
+					{/if}
+
+					<p
+						class="mt-2 text-lg font-bold transition-colors duration-200"
+						class:text-brightred={activeDetailsId === (item.id ?? item.brand_name ?? idx)}
+						class:text-customred={activeDetailsId !== (item.id ?? item.brand_name ?? idx)}
+					>
+						Price: {item.price}
+					</p>
+				</div>
 			</article>
 		{/each}
 	</div>
