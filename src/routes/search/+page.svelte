@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { fade } from 'svelte/transition';
+	import { onMount } from 'svelte';
 
 	type SearchResult = {
 		id?: string | number;
@@ -10,6 +11,7 @@
 		medicine_name?: string;
 		brand_name?: string;
 		description?: string;
+		side_effects?: string[];
 		[key: string]: unknown;
 	};
 
@@ -29,9 +31,83 @@
 	// console.log('Search page data:', data);
 
 	let query = $derived('');
+	let results = $state<SearchResult[]>([]);
 
+	// sort dropdown state
+	let sort = $state('relevance');
+	let sortOpen = $state(false);
+	const sortOptions = [
+		{ value: 'relevance', label: 'Relevance' },
+		{ value: 'price-asc', label: 'Price: Low to High' },
+		{ value: 'price-desc', label: 'Price: High to Low' },
+		{ value: 'name-asc', label: 'Name: A to Z' },
+		{ value: 'name-desc', label: 'Name: Z to A' },
+		{ value: 'rating-desc', label: 'Rating: High to Low' },
+		{ value: 'rating-asc', label: 'Rating: Low to High' },
+		{ value: 'popularity-desc', label: 'Popularity: High to Low' },
+		{ value: 'popularity-asc', label: 'Popularity: Low to High' },
+		{ value: 'near-you', label: 'Availablity in your area' }
+	];
+
+	let sortContainer: HTMLElement | null = null;
+
+	onMount(() => {
+		const handler = (e: MouseEvent) => {
+			if (!sortContainer) return;
+			const target = e.target as Node | null;
+			if (!target) return;
+			if (!sortContainer.contains(target)) {
+				sortOpen = false;
+			}
+		};
+
+		document.addEventListener('click', handler);
+		return () => document.removeEventListener('click', handler);
+	});
+
+	function sortData(value: string, items: SearchResult[]): SearchResult[] {
+		const arr = items.slice();
+		if (value == 'relevance') {
+			return arr;
+		}
+		if (value === 'price-asc') {
+			return arr.sort((a, b) => {
+				const priceA = parseFloat(String(a.price).replace(/[^0-9.]/g, '')) || 0;
+				const priceB = parseFloat(String(b.price).replace(/[^0-9.]/g, '')) || 0;
+				return priceA - priceB;
+			});
+		}
+		if (value === 'price-desc') {
+			return arr.sort((a, b) => {
+				const priceA = parseFloat(String(a.price).replace(/[^0-9.]/g, '')) || 0;
+				const priceB = parseFloat(String(b.price).replace(/[^0-9.]/g, '')) || 0;
+				return priceB - priceA;
+			});
+		}
+		if (value === 'name-asc') {
+			return arr.sort((a, b) => {
+				const nameA = String(a.brand_name ?? a.title ?? a.name ?? '').toLowerCase();
+				const nameB = String(b.brand_name ?? b.title ?? b.name ?? '').toLowerCase();
+				return nameA.localeCompare(nameB);
+			});
+		}
+		if (value === 'name-desc') {
+			return arr.sort((a, b) => {
+				const nameA = String(a.brand_name ?? a.title ?? a.name ?? '').toLowerCase();
+				const nameB = String(b.brand_name ?? b.title ?? b.name ?? '').toLowerCase();
+				return nameB.localeCompare(nameA);
+			});
+		}
+
+		return arr;
+	}
 	$effect(() => {
 		query = data.query ?? '';
+	});
+
+	$effect(() => {
+		const base = (data?.results ?? []).slice();
+		results = sortData(sort, base);
 	});
 
 	function submitSearch() {
@@ -100,11 +176,99 @@
 	</form>
 
 	<div class="mb-5 text-sm text-zinc-300">
-		{#if data.query}
-			Showing results for <span class="font-semibold text-cyan-300">"{data.query}"</span>
-		{:else}
-			Type a query to search medicines.
-		{/if}
+		<div class="mb-3 flex items-center justify-between gap-4 md:flex-row">
+			<div>
+				{#if data.query}
+					Showing results for <span class="font-semibold text-cyan-300">"{data.query}"</span>
+					{data.results.length > 0 ? `(${data.results.length} found)` : '(no results)'}.
+				{:else}
+					Type a query to search medicines.
+				{/if}
+			</div>
+			<div>
+				<p class="mb-1 text-xs font-medium text-zinc-400">Sort By</p>
+				<div class="relative inline-block" bind:this={sortContainer}>
+					<button
+						type="button"
+						aria-haspopup="listbox"
+						aria-expanded={sortOpen}
+						onclick={() => (sortOpen = !sortOpen)}
+						onkeydown={(e) => {
+							if (e.key === 'Enter' || e.key === ' ') {
+								e.preventDefault();
+								sortOpen = !sortOpen;
+							}
+						}}
+						class="flex w-44 items-center justify-between rounded-full border border-white/20 bg-white/10 px-3 py-2 text-sm text-white shadow-sm focus:ring-2 focus:ring-cyan-300 focus:outline-none"
+					>
+						<span class="truncate"
+							>{sortOptions.find((o) => o.value === sort)?.label ?? 'Sort'}</span
+						>
+						<svg
+							class="ml-2 h-4 w-4 transform transition-transform"
+							class:rotate-180={sortOpen}
+							viewBox="0 0 20 20"
+							fill="none"
+							stroke="currentColor"
+							aria-hidden="true"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M6 8l4 4 4-4"
+							/>
+						</svg>
+					</button>
+
+					{#if sortOpen}
+						<ul
+							role="listbox"
+							aria-label="Sort options"
+							class="absolute right-0 z-50 mt-2 w-44 rounded-xl border border-white/10 bg-white/0 py-1 shadow-lg backdrop-blur-sm"
+						>
+							{#each sortOptions as opt (opt.value)}
+								<li
+									role="option"
+									aria-selected={sort === opt.value}
+									tabindex="0"
+									class="flex cursor-pointer items-center justify-between px-3 py-2 text-sm text-white hover:bg-white/10"
+									onclick={() => {
+										sort = opt.value;
+										sortOpen = false;
+									}}
+									onkeydown={(e) => {
+										if (e.key === 'Enter' || e.key === ' ') {
+											e.preventDefault();
+											sort = opt.value;
+											sortOpen = false;
+										}
+									}}
+								>
+									<span>{opt.label}</span>
+									{#if sort === opt.value}
+										<svg
+											class="h-4 w-4 text-cyan-300"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											aria-hidden="true"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="2"
+												d="M5 13l4 4L19 7"
+											/>
+										</svg>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+			</div>
+		</div>
 	</div>
 
 	{#if data.error}
@@ -118,7 +282,7 @@
 	{/if}
 
 	<div class="flex flex-col gap-4">
-		{#each data.results as item, idx (item.id ?? item.brand_name ?? idx)}
+		{#each results as item, idx (item.id ?? item.brand_name ?? idx)}
 			<article
 				class="group relative transform overflow-hidden rounded-2xl border border-white/10 bg-linear-to-br from-white/4 to-white/6 p-4 backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl"
 			>
@@ -143,36 +307,37 @@
 						>
 							<svg
 								class="h-4 w-4 transform transition-transform"
+								class:rotate-180={activeDetailsId === (item.id ?? item.brand_name ?? idx)}
 								viewBox="0 0 24 24"
 								fill="none"
 								stroke="currentColor"
+								aria-hidden="true"
 							>
 								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
 									stroke-width="2"
 									d="M6 9l6 6 6-6"
-									style:transform={activeDetailsId === (item.id ?? item.brand_name ?? idx)
-										? 'rotate(180deg)'
-										: 'rotate(0deg)'}
 								/>
 							</svg>
 						</button>
 					</div>
-          <div>
-					{#if item.medicine_name}
-						<p class="text-sm text-cyan-200">General Name: {item.medicine_name}</p>
-						{#if item.manufacturer}
-							<a
-								href={resolve(`/manufacturer/${encodeURIComponent(String(item.manufacturer))}`)}
-								class="mb-1 text-[12px] text-zinc-300 hover:text-red-300 hover:underline"
-								onclick={(e) => e.stopPropagation()}
+					<div class="flex flex-col items-start gap-1 mt-2">
+						{#if item.medicine_name}
+							<a href={resolve(`/medicine/${item.medicine_name}`)} class="text-sm text-cyan-200 hover:text-cyan-300 hover:underline"
+								>General Name: {item.medicine_name}</a
 							>
-								Brand: {item.manufacturer}
-							</a>
+							{#if item.manufacturer}
+								<a
+									href={resolve(`/manufacturer/${encodeURIComponent(String(item.manufacturer))}`)}
+									class="mb-1 text-[12px] text-zinc-300 hover:text-red-300 hover:underline"
+									onclick={(e) => e.stopPropagation()}
+								>
+									Brand: {item.manufacturer}
+								</a>
+							{/if}
 						{/if}
-					{/if}
-          </div>
+					</div>
 
 					{#if item.description && activeDetailsId === (item.id ?? item.brand_name ?? idx)}
 						<div
@@ -183,13 +348,13 @@
 							{item.description}
 							<div class="mt-4 rounded-lg border border-white/20 bg-white/10 p-3">
 								<p><strong>Side Effects: </strong></p>
-								<list class="mt-2 list-inside list-disc text-zinc-400">
-									{#if item.side_effects}
-										{#each item.side_effects as side_effect}
+								{#if item.side_effects && item.side_effects.length}
+									<ul class="mt-2 list-inside list-disc text-zinc-400">
+										{#each item.side_effects as side_effect, sidx (sidx)}
 											<li>{side_effect}</li>
 										{/each}
-									{/if}</list
-								>
+									</ul>
+								{/if}
 							</div>
 						</div>
 					{/if}
