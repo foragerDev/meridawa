@@ -23,7 +23,7 @@
 	let brandSearchQuery = $state('');
 	let visibleBrands = $state(10);
 
-	const filteredBrands = $derived(() => {
+	const filteredBrands: Array<Variant> | undefined = $derived(() => {
 		if (!brandSearchQuery) {
 			return data.variants;
 		}
@@ -34,7 +34,8 @@
 		);
 	});
 
-	const brandsToShow = $derived(() => {
+	const brandsToShow: Array<Variant> | undefined = $derived(() => {
+		if (!filteredBrands) return [];
 		return filteredBrands.slice(0, visibleBrands);
 	});
 
@@ -143,14 +144,14 @@
 										class="transform rounded-lg border border-primary p-4 transition-all duration-200 hover:scale-[1.01] hover:border-accent hover:bg-primary"
 									>
 										<div class="flex flex-wrap items-center justify-between gap-4">
-											<div class="flex-grow">
+											<div class="grow">
 												<div class="text-text-header font-semibold">
 													{v.brand_name ?? v.medicine_name}
 												</div>
 												<div class="text-sm text-text-muted">{v.manufacturer}</div>
 												<div class="text-sm text-text-muted">{v.dosage_form} · {v.strength}</div>
 											</div>
-											<div class="flex-shrink-0 text-right">
+											<div class="shrink-0 text-right">
 												{#if v.price}
 													<div class="text-lg font-bold text-accent">₹{v.price}</div>
 												{/if}
