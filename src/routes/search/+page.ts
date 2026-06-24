@@ -1,5 +1,8 @@
 import type { PageLoad } from './$types';
+import { browser } from '$app/env';
 import { data } from '$lib/index';
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 
 type SearchResult = {
   id?: string | number;
@@ -14,18 +17,17 @@ type SearchResult = {
 export const load: PageLoad = async ({ url, fetch }) => {
   const query = url.searchParams.get('q')?.trim() ?? '';
   const dataToReturn = new Set<SearchResult>();
-  while (dataToReturn.size < 3) {
-    const randomIndex = Math.floor(Math.random() * data.length);
-    dataToReturn.add(data[randomIndex]);
-  }
+  // while (dataToReturn.size < 3) {
+  //   const randomIndex = Math.floor(Math.random() * data.length);
+  //   dataToReturn.add(data[randomIndex]);
+  // }
 
 
   if (!query) {
-    return {
-      query,
-      results: Array.from(dataToReturn) as SearchResult[],
-      error: ''
-    };
+    if (browser) {
+      goto(resolve('/'));
+    }
+    // navigate(resolve('/'));
   }
 
   return {

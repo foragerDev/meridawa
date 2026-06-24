@@ -1,43 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
 @theme {
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  --font-urdu: 'Noto Nastaliq Urdu', serif;
+	--font-display: 'Plus Jakarta Sans', sans-serif;
+	--font-urdu: 'Noto Nastaliq Urdu', serif;
 
-  --color-brightred: #ff0000b8;
-  --color-customred: #bc1e1e;
+	/* New Color Palette */
+	--color-background: #1a202c; /* Dark Slate Blue */
+	--color-surface: #2d3748; /* Slate Gray */
+	--color-primary: #4a5568; /* Gray */
+	--color-secondary: #718096; /* Light Gray */
+	--color-accent: #4fd1c5; /* Teal */
+	--color-text-base: #e2e8f0; /* Lightest Gray */
+	--color-text-muted: #a0aec0; /* Muted Gray */
 }
 
 /* Utility classes for project fonts */
 .font-display {
-  font-family: var(--font-display), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+	font-family: var(--font-display), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+		Arial;
 }
 
 .font-urdu {
-  font-family: var(--font-urdu), 'Noto Nastaliq Urdu', 'Noto Nastaliq', 'Noto Nastaliq Urdu UI', serif;
-  font-feature-settings: 'rlig' 1, 'ccmp' 1;
-  line-height: 1.05;
-  -moz-font-feature-settings: 'rlig' 1, 'ccmp' 1;
-  -webkit-font-smoothing: antialiased;
+	font-family: var(--font-urdu), 'Noto Nastaliq Urdu', 'Noto Nastaliq', 'Noto Nastaliq Urdu UI',
+		serif;
+	font-feature-settings: 'rlig' 1, 'ccmp' 1;
+	line-height: 1.5; /* Increased for better readability */
+	-moz-font-feature-settings: 'rlig' 1, 'ccmp' 1;
+	-webkit-font-smoothing: antialiased;
 }
 
 /* Responsive Urdu sizing to keep Nastaliq readable */
 @media (min-width: 768px) {
-  .font-urdu { font-size: 1.6rem; }
+	.font-urdu {
+		font-size: 1.6rem;
+	}
 }
 @media (max-width: 767px) {
-  .font-urdu { font-size: 1.2rem; }
+	.font-urdu {
+		font-size: 1.2rem;
+	}
 }
 
 /* Ensure body background fills viewport */
-html, body { height: 100%; }
-body { min-height: 100vh; }
+html,
+body {
+	height: 100%;
+}
+body {
+	min-height: 100vh;
+}
 
 body {
-  margin: 0;
-  background-color: #313131;
-  font-family: var(--font-display);
+	margin: 0;
+	background-color: var(--color-background);
+	color: var(--color-text-base);
+	font-family: var(--font-display);
 }

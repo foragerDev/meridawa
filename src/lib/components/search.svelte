@@ -1,10 +1,13 @@
-<script>
-	let { placeholder = 'Search for medicines, generics, brands, or conditions...', onSubmit, query= $bindable() } =
-		$props();
-	let searchInput;
+<script lang="ts">
+	let {
+		placeholder = 'Search for medicines, generics, brands, or conditions...',
+		onSubmit,
+		query = $bindable()
+	} = $props();
+	let searchInput: HTMLInputElement;
 </script>
 
-<div class="mb-10 w-full max-w-2xl transform transition-all duration-300 hover:scale-[1.01]">
+<div class="w-full max-w-2xl">
 	<form
 		class="group relative flex w-full items-center"
 		onsubmit={(event) => {
@@ -13,7 +16,7 @@
 		}}
 	>
 		<svg
-			class="absolute left-6 h-6 w-6 text-zinc-400 transition-colors group-focus-within:text-cyan-400"
+			class="pointer-events-none absolute left-4 h-5 w-5 text-text-muted"
 			fill="none"
 			viewBox="0 0 24 24"
 			stroke="currentColor"
@@ -30,14 +33,83 @@
 			bind:value={query}
 			type="text"
 			{placeholder}
-			class="block w-full rounded-full border border-white/20 bg-white/10 py-5 pr-36 pl-16 text-lg text-white placeholder-zinc-400 shadow-xl backdrop-blur-xl transition-all focus:border-cyan-400 focus:bg-white/20 focus:ring-4 focus:ring-cyan-400/20 focus:outline-none"
+			class="w-full rounded-full border border-primary bg-surface py-3 pl-11 pr-28 text-base text-text-base placeholder-text-muted transition-all focus:border-accent focus:ring-2 focus:ring-accent/50 focus:outline-none sm:pr-32"
 		/>
+		{#if query}
+			<button
+				type="button"
+				aria-label="Clear search"
+				class="absolute right-20 flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-primary hover:text-text-base focus:ring-2 focus:ring-accent focus:outline-none sm:right-24"
+				onclick={() => (query = '')}
+			>
+				<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="h-4 w-4">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2.5"
+						d="M6 18L18 6M6 6l12 12"
+					/>
+				</svg>
+			</button>
+		{/if}
 		<button
 			type="submit"
-			class="absolute top-2 right-2 bottom-2 rounded-full bg-cyan-500 px-6 font-semibold text-white shadow-md transition-all hover:bg-cyan-400 hover:shadow-cyan-500/30 focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-zinc-800 focus:outline-none"
+			class="absolute right-1.5 top-1.5 bottom-1.5 flex items-center justify-center rounded-full bg-accent px-4 font-semibold text-background shadow-sm transition-colors hover:bg-opacity-80 focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-surface focus:outline-none"
 		>
-			Search
+			<svg
+				class="h-5 w-5 sm:hidden"
+				fill="none"
+				viewBox="0 0 24 24"
+				stroke="currentColor"
+				aria-hidden="true"
+			>
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+				/>
+			</svg>
+			<span class="hidden sm:inline">Search</span>
 		</button>
 	</form>
 </div>
+<style>
+	.text-text-muted {
+		color: var(--color-text-muted);
+	}
+	.border-primary {
+		border-color: var(--color-primary);
+	}
+	.bg-surface {
+		background-color: var(--color-surface);
+	}
+	.text-text-base {
+		color: var(--color-text-base);
+	}
+	.placeholder-text-muted::placeholder {
+		color: var(--color-text-muted);
+	}
+	.focus\:border-accent:focus {
+		border-color: var(--color-accent);
+	}
+	.focus\:ring-accent\/50:focus {
+		--tw-ring-color: rgba(79, 209, 197, 0.5);
+	}
+	.hover\:bg-primary:hover {
+		background-color: var(--color-primary);
+	}
+	.focus\:ring-accent:focus {
+		--tw-ring-color: var(--color-accent);
+	}
+	.bg-accent {
+		background-color: var(--color-accent);
+	}
+	.text-background {
+		color: var(--color-background);
+	}
+	.focus\:ring-offset-surface:focus {
+		--tw-ring-offset-color: var(--color-surface);
+	}
+</style>
 

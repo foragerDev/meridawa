@@ -130,7 +130,7 @@
 		}}
 	>
 		<svg
-			class="absolute top-1/2 left-6 h-5 w-5 -translate-y-1/2 text-zinc-400 transition-colors group-focus-within:text-cyan-400"
+			class="absolute top-1/2 left-6 h-5 w-5 -translate-y-1/2 text-text-muted transition-colors group-focus-within:text-accent"
 			fill="none"
 			viewBox="0 0 24 24"
 			stroke="currentColor"
@@ -147,14 +147,14 @@
 			bind:value={query}
 			type="text"
 			placeholder="Search medicines, generics, brands..."
-			class="block w-full rounded-full border border-white/20 bg-white/10 py-4 pr-44 pl-14 text-base text-white placeholder-zinc-400 shadow-xl backdrop-blur-xl transition-all focus:border-cyan-400 focus:bg-white/20 focus:ring-4 focus:ring-cyan-400/20 focus:outline-none"
+			class="block w-full rounded-full border border-primary bg-surface py-4 pr-44 pl-14 text-base text-text-base placeholder-text-muted shadow-xl backdrop-blur-xl transition-all focus:border-accent focus:bg-surface focus:ring-4 focus:ring-accent/20 focus:outline-none"
 		/>
 		<!-- clear button — only visible when there is text -->
 		{#if query}
 			<button
 				type="button"
 				aria-label="Clear search"
-				class="absolute top-1/2 right-30 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/15 hover:text-white focus:ring-2 focus:ring-cyan-300 focus:outline-none"
+				class="absolute top-1/2 right-30 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-primary hover:text-text-base focus:ring-2 focus:ring-accent focus:outline-none"
 				onclick={() => (query = '')}
 			>
 				<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="h-4 w-4">
@@ -169,24 +169,24 @@
 		{/if}
 		<button
 			type="submit"
-			class="absolute top-2 right-2 rounded-full bg-cyan-500 px-5 py-2 font-semibold text-white transition-colors hover:bg-cyan-400 focus:ring-2 focus:ring-cyan-300 focus:outline-none"
+			class="absolute top-2 right-2 rounded-full bg-accent px-5 py-2 font-semibold text-background transition-colors hover:bg-opacity-80 focus:ring-2 focus:ring-accent focus:outline-none"
 		>
 			Search
 		</button>
 	</form>
 
-	<div class="mb-5 text-sm text-zinc-300">
+	<div class="mb-5 text-sm text-text-muted">
 		<div class="mb-3 flex items-center justify-between gap-4 md:flex-row">
 			<div>
 				{#if data.query}
-					Showing results for <span class="font-semibold text-cyan-300">"{data.query}"</span>
+					Showing results for <span class="font-semibold text-accent">"{data.query}"</span>
 					{data.results.length > 0 ? `(${data.results.length} found)` : '(no results)'}.
 				{:else}
 					Type a query to search medicines.
 				{/if}
 			</div>
 			<div>
-				<p class="mb-1 text-xs font-medium text-zinc-400">Sort By</p>
+				<p class="mb-1 text-xs font-medium text-text-muted">Sort By</p>
 				<div class="relative inline-block" bind:this={sortContainer}>
 					<button
 						type="button"
@@ -199,7 +199,7 @@
 								sortOpen = !sortOpen;
 							}
 						}}
-						class="flex w-44 items-center justify-between rounded-full border border-white/20 bg-white/10 px-3 py-2 text-sm text-white shadow-sm focus:ring-2 focus:ring-cyan-300 focus:outline-none"
+						class="flex w-44 items-center justify-between rounded-full border border-primary bg-surface px-3 py-2 text-sm text-text-base shadow-sm focus:ring-2 focus:ring-accent focus:outline-none"
 					>
 						<span class="truncate"
 							>{sortOptions.find((o) => o.value === sort)?.label ?? 'Sort'}</span
@@ -225,14 +225,14 @@
 						<ul
 							role="listbox"
 							aria-label="Sort options"
-							class="absolute right-0 z-50 mt-2 w-44 rounded-xl border border-white/10 bg-white/0 py-1 shadow-lg backdrop-blur-sm"
+							class="absolute right-0 z-50 mt-2 w-44 rounded-xl border border-primary bg-surface/80 py-1 shadow-lg backdrop-blur-sm"
 						>
 							{#each sortOptions as opt (opt.value)}
 								<li
 									role="option"
 									aria-selected={sort === opt.value}
 									tabindex="0"
-									class="flex cursor-pointer items-center justify-between px-3 py-2 text-sm text-white hover:bg-white/10"
+									class="flex cursor-pointer items-center justify-between px-3 py-2 text-sm text-text-base hover:bg-primary"
 									onclick={() => {
 										sort = opt.value;
 										sortOpen = false;
@@ -248,7 +248,7 @@
 									<span>{opt.label}</span>
 									{#if sort === opt.value}
 										<svg
-											class="h-4 w-4 text-cyan-300"
+											class="h-4 w-4 text-accent"
 											viewBox="0 0 24 24"
 											fill="none"
 											stroke="currentColor"
@@ -272,28 +272,28 @@
 	</div>
 
 	{#if data.error}
-		<p class="rounded-xl border border-amber-300/30 bg-amber-100/10 p-4 text-amber-200">
+		<p class="rounded-xl border border-red-400/30 bg-red-900/20 p-4 text-red-300">
 			{data.error}
 		</p>
 	{/if}
 
 	{#if !data.error && data.results.length === 0 && data.query}
-		<p class="rounded-xl border border-white/15 bg-white/5 p-4 text-zinc-200">No results found.</p>
+		<p class="rounded-xl border border-primary bg-surface p-4 text-text-muted">No results found.</p>
 	{/if}
 
 	<div class="flex flex-col gap-4">
 		{#each results as item, idx (item.id ?? item.brand_name ?? idx)}
 			<article
-				class="group relative transform overflow-hidden rounded-2xl border border-white/10 bg-linear-to-br from-white/4 to-white/6 p-4 backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl"
+				class="group relative transform overflow-hidden rounded-2xl border border-primary bg-surface p-4 backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:border-accent/50"
 			>
 				<span
-					class="absolute top-0 left-0 h-full w-1 bg-linear-to-b from-cyan-400 to-emerald-300 opacity-0 transition-opacity duration-300"
+					class="absolute top-0 left-0 h-full w-1 bg-gradient-to-b from-accent to-teal-600 opacity-0 transition-opacity duration-300"
 					class:opacity-100={activeDetailsId === (item.id ?? item.brand_name ?? idx)}
 				></span>
 
 				<div role="group" class="relative z-10">
 					<div class="flex items-start justify-between gap-3">
-						<h2 class="mb-1 text-lg font-semibold text-white">
+						<h2 class="mb-1 text-lg font-semibold text-text-base">
 							{item.brand_name ?? item.title ?? item.name ?? 'Untitled'}
 						</h2>
 
@@ -302,7 +302,7 @@
 							aria-expanded={activeDetailsId === (item.id ?? item.brand_name ?? idx)}
 							aria-controls={'desc-' + (item.id ?? item.brand_name ?? idx)}
 							aria-label="Toggle details"
-							class="-mr-2 ml-2 rounded-full p-1 text-zinc-300 transition-transform hover:text-white focus:ring-2 focus:ring-cyan-300 focus:outline-none"
+							class="-mr-2 ml-2 rounded-full p-1 text-text-muted transition-transform hover:text-text-base focus:ring-2 focus:ring-accent focus:outline-none"
 							onclick={() => toggleDetails(item.id ?? item.brand_name ?? idx)}
 						>
 							<svg
@@ -324,13 +324,13 @@
 					</div>
 					<div class="flex flex-col items-start gap-1 mt-2">
 						{#if item.medicine_name}
-							<a href={resolve(`/medicine/${item.medicine_name}`)} class="text-sm text-cyan-200 hover:text-cyan-300 hover:underline"
+							<a href={resolve(`/medicine/${item.medicine_name}`)} class="text-sm text-accent hover:underline"
 								>General Name: {item.medicine_name}</a
 							>
 							{#if item.manufacturer}
 								<a
 									href={resolve(`/manufacturer/${encodeURIComponent(String(item.manufacturer))}`)}
-									class="mb-1 text-[12px] text-zinc-300 hover:text-red-300 hover:underline"
+									class="mb-1 text-[12px] text-text-muted hover:text-accent hover:underline"
 									onclick={(e) => e.stopPropagation()}
 								>
 									Brand: {item.manufacturer}
@@ -343,13 +343,13 @@
 						<div
 							id={'desc-' + (item.id ?? item.brand_name ?? idx)}
 							transition:fade={{ duration: 180 }}
-							class="mt-2 text-sm leading-relaxed text-zinc-200"
+							class="mt-2 text-sm leading-relaxed text-text-muted"
 						>
 							{item.description}
-							<div class="mt-4 rounded-lg border border-white/20 bg-white/10 p-3">
-								<p><strong>Side Effects: </strong></p>
+							<div class="mt-4 rounded-lg border border-primary bg-background p-3">
+								<p class="font-semibold text-text-base">Side Effects:</p>
 								{#if item.side_effects && item.side_effects.length}
-									<ul class="mt-2 list-inside list-disc text-zinc-400">
+									<ul class="mt-2 list-inside list-disc text-text-muted">
 										{#each item.side_effects as side_effect, sidx (sidx)}
 											<li>{side_effect}</li>
 										{/each}
@@ -360,9 +360,7 @@
 					{/if}
 
 					<p
-						class="mt-2 text-lg font-bold transition-colors duration-200"
-						class:text-brightred={activeDetailsId === (item.id ?? item.brand_name ?? idx)}
-						class:text-customred={activeDetailsId !== (item.id ?? item.brand_name ?? idx)}
+						class="mt-2 text-lg font-bold text-accent"
 					>
 						Price: {item.price}
 					</p>
@@ -371,3 +369,56 @@
 		{/each}
 	</div>
 </div>
+<style>
+	.text-text-muted {
+		color: var(--color-text-muted);
+	}
+	.group-focus-within\:text-accent:focus-within {
+		color: var(--color-accent);
+	}
+	.border-primary {
+		border-color: var(--color-primary);
+	}
+	.bg-surface {
+		background-color: var(--color-surface);
+	}
+	.text-text-base {
+		color: var(--color-text-base);
+	}
+	.placeholder-text-muted::placeholder {
+		color: var(--color-text-muted);
+	}
+	.focus\:border-accent:focus {
+		border-color: var(--color-accent);
+	}
+	.focus\:bg-surface:focus {
+		background-color: var(--color-surface);
+	}
+	.focus\:ring-accent\/20:focus {
+		--tw-ring-color: rgba(79, 209, 197, 0.2);
+	}
+	.hover\:bg-primary:hover {
+		background-color: var(--color-primary);
+	}
+	.focus\:ring-accent:focus {
+		--tw-ring-color: var(--color-accent);
+	}
+	.bg-accent {
+		background-color: var(--color-accent);
+	}
+	.text-background {
+		color: var(--color-background);
+	}
+	.text-accent {
+		color: var(--color-accent);
+	}
+	.bg-surface\/80 {
+		background-color: rgba(45, 55, 72, 0.8);
+	}
+	.hover\:border-accent\/50:hover {
+		border-color: rgba(79, 209, 197, 0.5);
+	}
+	.bg-background {
+		background-color: var(--color-background);
+	}
+</style>
